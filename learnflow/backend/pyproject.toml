@@ -1,0 +1,16 @@
+[project]
+name = "learnflow-backend"
+version = "0.1.0"
+description = "LearnFlow Backend API"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "prisma>=0.11.0",
+    "pydantic>=2.6.0",
+    "python-multipart>=0.0.9",
+]
+
+[tool.pyright]
+include = ["src"]

@@ -1,0 +1,87 @@
+generator client {
+  provider             = "prisma-client-py"
+  interface            = "asyncio"
+  recursive_type_depth = 5
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Topic {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  icon      String
+  category  String
+  posts     Post[]
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id          String      @id @default(cuid())
+  type        PostType    // VIDEO, IMAGE_CAROUSEL, TEXT_SLIDES
+  topicId     String
+  topic       Topic       @relation(fields: [topicId], references: [id])
+  title       String
+  description String
+  content     Json        // Flexible content structure per type
+  mediaUrls   String[]
+  isPublished Boolean     @default(false)
+  reactions   Reaction[]
+  views       PostView[]
+  saves       SavedPost[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model PostView {
+  id                  String   @id @default(cuid())
+  postId              String
+  post                Post     @relation(fields: [postId], references: [id])
+  deviceId            String   // Anonymous tracking until auth
+  dwellTimeMs         Int
+  completed           Boolean
+  replays             Int      @default(0)
+  expandedDescription Boolean  @default(false)
+  swipeSpeed          String?  // 'slow', 'normal', 'fast'
+  createdAt           DateTime @default(now())
+
+  @@index([postId])
+  @@index([deviceId])
+}
+
+model Reaction {
+  id        String       @id @default(cuid())
+  postId    String
+  post      Post         @relation(fields: [postId], references: [id])
+  deviceId  String
+  type      ReactionType // INSIGHTFUL, MIND_BLOWN, WANT_MORE, THINK
+  createdAt DateTime     @default(now())
+
+  @@unique([postId, deviceId])
+}
+
+model SavedPost {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  deviceId  String
+  createdAt DateTime @default(now())
+
+  @@unique([postId, deviceId])
+}
+
+enum PostType {
+  VIDEO
+  IMAGE_CAROUSEL
+  TEXT_SLIDES
+}
+
+enum ReactionType {
+  INSIGHTFUL
+  MIND_BLOWN
+  WANT_MORE
+  THINK
+}
