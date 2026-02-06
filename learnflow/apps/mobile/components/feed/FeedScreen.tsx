@@ -16,19 +16,15 @@ export function FeedScreen() {
   const fetchNextPage = useFeedStore((s) => s.fetchNextPage);
   const setCurrentIndex = useFeedStore((s) => s.setCurrentIndex);
   const startTracking = useFeedStore((s) => s.startTracking);
-  const finalizeView = useFeedStore((s) => s.finalizeView);
 
-  const lastScrollY = useRef(0);
-  const lastScrollTime = useRef(Date.now());
-
-  // Load initial posts
   useEffect(() => {
     if (posts.length === 0) {
       fetchNextPage();
     }
+    // Intentionally run only on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Viewability: 50% visible — start tracking
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: ViewToken[] }) => {
       if (viewableItems.length > 0) {
@@ -44,20 +40,6 @@ export function FeedScreen() {
     [setCurrentIndex, startTracking]
   );
 
-  // Viewability: 90% visible — mark completed
-  const onCompleteViewableItems = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      // Posts that are 90%+ visible are considered "completed"
-      for (const item of viewableItems) {
-        if (item.item) {
-          // We track completed status in the store via startTracking;
-          // the actual finalize happens on swipe away
-        }
-      }
-    },
-    []
-  );
-
   const viewabilityConfigCallbackPairs = useRef([
     {
       viewabilityConfig: {
@@ -65,13 +47,6 @@ export function FeedScreen() {
         minimumViewTime: 100,
       },
       onViewableItemsChanged,
-    },
-    {
-      viewabilityConfig: {
-        itemVisiblePercentThreshold: FEED_CONFIG.COMPLETE_THRESHOLD * 100,
-        minimumViewTime: 500,
-      },
-      onViewableItemsChanged: onCompleteViewableItems,
     },
   ]);
 

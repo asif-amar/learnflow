@@ -30,14 +30,6 @@ async def main() -> None:
         topics.append(topic)
         print(f"Created/Updated topic: {topic.name}")
 
-    # Create Mock Posts
-    # topic[0] -> Mathematics
-    # topic[3] -> Cooking
-    
-    # Create Mock Posts
-    # topic[0] -> Mathematics
-    # topic[3] -> Cooking
-    
     posts_data = []
 
     # Manual posts with connect

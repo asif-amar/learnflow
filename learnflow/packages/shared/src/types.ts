@@ -29,9 +29,6 @@ export interface Post {
   createdAt: string;
 }
 
-// Removed legacy subtypes (QuizPost, DebatePost) as they don't match new schema
-// Functionality will be migrated to content: Json structure later
-
 // View tracking
 export type SwipeSpeed = 'slow' | 'normal' | 'fast';
 
@@ -54,10 +51,3 @@ export interface UserPreferences {
   dailyGoalMinutes: number;
 }
 
-// Feed state
-export interface FeedState {
-  posts: Post[];
-  currentIndex: number;
-  isLoading: boolean;
-  hasMore: boolean;
-}

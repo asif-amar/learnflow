@@ -2,16 +2,16 @@ import {
     FeedResponseSchema,
     GroupedTopicsSchema,
     PostSchema,
-    ViewRequestSchema,
-    ReactRequestSchema,
-    SaveRequestSchema
+    ReactionTypeSchema,
 } from '@learnflow/shared';
 import { z } from 'zod';
 
 type FeedResponse = z.infer<typeof FeedResponseSchema>;
 type GroupedTopics = z.infer<typeof GroupedTopicsSchema>;
 type Post = z.infer<typeof PostSchema>;
-type ViewRequest = z.infer<typeof ViewRequestSchema>;
+type ReactionType = z.infer<typeof ReactionTypeSchema>;
+
+const JSON_HEADERS = { 'Content-Type': 'application/json' } as const;
 
 export class LearnFlowClient {
     private baseUrl: string;
@@ -52,18 +52,25 @@ export class LearnFlowClient {
         return this.fetch(`/posts/${id}${query}`);
     }
 
-    async trackView(postId: string, data: ViewRequest): Promise<void> {
+    async trackView(postId: string, data: {
+        deviceId: string;
+        dwellTimeMs: number;
+        completed: boolean;
+        replays?: number;
+        expandedDescription?: boolean;
+        swipeSpeed?: 'slow' | 'normal' | 'fast' | null;
+    }): Promise<void> {
         await this.fetch(`/posts/${postId}/view`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: JSON_HEADERS,
             body: JSON.stringify(data),
         });
     }
 
-    async toggleReaction(postId: string, deviceId: string, type: string | null): Promise<{ counts: Record<string, number> }> {
+    async toggleReaction(postId: string, deviceId: string, type: ReactionType | null): Promise<{ counts: Record<string, number> }> {
         return this.fetch(`/posts/${postId}/react`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: JSON_HEADERS,
             body: JSON.stringify({ deviceId, type }),
         });
     }
@@ -71,7 +78,7 @@ export class LearnFlowClient {
     async toggleSave(postId: string, deviceId: string): Promise<{ saved: boolean }> {
         return this.fetch(`/posts/${postId}/save`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: JSON_HEADERS,
             body: JSON.stringify({ deviceId }),
         });
     }

@@ -21,7 +21,7 @@ export const PostSchema = z.object({
     topic: TopicSchema.optional(),
     title: z.string(),
     description: z.string(),
-    content: z.any(), // Flexible
+    content: z.unknown(),
     mediaUrls: z.array(z.string()),
     isPublished: z.boolean(),
     createdAt: z.string().or(z.date()), // API returns ISO string

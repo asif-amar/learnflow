@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import api, { API_URL } from '../lib/api';
 import { Plus, X, Upload, Trash2 } from 'lucide-react';
 
@@ -93,7 +93,7 @@ export default function Posts() {
             await api.delete(`/posts/${id}`);
             fetchPosts();
         } catch (err) {
-            alert('Failed to delete user');
+            alert('Failed to delete post');
             console.error(err);
         }
     };

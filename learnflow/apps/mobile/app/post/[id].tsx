@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { apiClient, getDeviceId } from '@/lib/api';
+import { mapApiPost } from '@/lib/mapPost';
 import { FeedPost } from '@/components/feed/FeedPost';
 import type { Post, ReactionType } from '@learnflow/shared';
 
@@ -24,27 +25,7 @@ export default function PostDetailScreen() {
       const deviceId = await getDeviceId();
       const rawPost = await apiClient.getPost(id, deviceId);
 
-      // Map API post to Frontend Post
-      const mappedPost: Post = {
-        id: rawPost.id,
-        type: rawPost.type,
-        topic: rawPost.topic?.name || 'Unknown',
-        title: rawPost.title,
-        description: rawPost.description || '',
-        content: typeof rawPost.content === 'object' ? JSON.stringify(rawPost.content) : rawPost.content,
-        mediaUrl: rawPost.mediaUrls?.[0] || '',
-        likes: rawPost.reactionCounts ? (Object.values(rawPost.reactionCounts).reduce((a: any, b: any) => a + b, 0) as number) : 0,
-        saves: rawPost.isSaved ? 1 : 0,
-        shares: 0,
-        isSaved: rawPost.isSaved,
-        createdAt: typeof rawPost.createdAt === 'string' ? rawPost.createdAt : new Date(rawPost.createdAt || Date.now()).toISOString(),
-        userReaction: rawPost.userReaction,
-        difficulty: (rawPost as any).difficulty,
-        tags: (rawPost as any).tags || [],
-        sourceLabel: 'LearnFlow',
-      };
-
-      setPost(mappedPost);
+      setPost(mapApiPost(rawPost));
     } catch (e) {
       console.error('Failed to fetch post:', e);
       setError('Failed to load post');
@@ -67,8 +48,9 @@ export default function PostDetailScreen() {
       const deviceId = await getDeviceId();
       const response = await apiClient.toggleReaction(id, deviceId, type);
 
-      // Update with server totals
-      const total = response.counts ? Object.values(response.counts).reduce((a: any, b: any) => a + b, 0) as number : 0;
+      const total = response.counts
+        ? Object.values(response.counts).reduce((a, b) => a + b, 0)
+        : 0;
       setPost(prev => prev ? { ...prev, likes: total, userReaction: type } : null);
     } catch (e) {
       console.error('Reaction failed:', e);
@@ -92,7 +74,6 @@ export default function PostDetailScreen() {
   };
 
   const handleShare = async () => {
-    // Basic share implementation (simulated)
     if (!post) return;
     try {
       const { Share } = require('react-native');
@@ -140,11 +121,7 @@ export default function PostDetailScreen() {
     );
   }
 
-  // Calculate height for FeedPost to fit
-  // We want it to take most of the screen but leave room for our header
-  // Actually FeedPost handles its own layout mostly, but expects a height.
-  // We can just give it the full remaining height.
-  const headerHeight = 60; // Approx
+  const headerHeight = 60;
   const postHeight = screenHeight - insets.top - headerHeight;
 
   return (

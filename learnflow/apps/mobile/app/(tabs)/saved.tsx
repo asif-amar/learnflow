@@ -5,6 +5,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import type { Post } from '@learnflow/shared';
 import { apiClient, getDeviceId } from '@/lib/api';
+import { mapApiPost } from '@/lib/mapPost';
 
 interface Section {
   title: string;
@@ -22,29 +23,10 @@ export default function SavedTab() {
       const deviceId = await getDeviceId();
       const grouped = await apiClient.getSaved(deviceId);
 
-      const newSections: Section[] = Object.entries(grouped).map(([topic, posts]) => {
-        // Map backend Post schema to frontend Post interface
-        const mappedPosts: Post[] = posts.map((p: any) => ({
-          id: p.id,
-          type: p.type, // 'VIDEO' | 'IMAGE_CAROUSEL' | 'TEXT_SLIDES'
-          topic: p.topic?.name || topic,
-          title: p.title,
-          description: p.description || '',
-          content: typeof p.content === 'object' ? JSON.stringify(p.content) : p.content,
-          mediaUrl: p.mediaUrls?.[0] || '',
-          likes: p.reactionCounts ? (Object.values(p.reactionCounts).reduce((a: any, b: any) => a + b, 0) as number) : 0,
-          saves: 1,
-          shares: 0,
-          isSaved: true,
-          createdAt: typeof p.createdAt === 'string' ? p.createdAt : new Date(p.createdAt || Date.now()).toISOString(),
-          userReaction: p.userReaction,
-        }));
-
-        return {
-          title: topic,
-          data: mappedPosts,
-        };
-      });
+      const newSections: Section[] = Object.entries(grouped).map(([topic, posts]) => ({
+        title: topic,
+        data: posts.map((p: any) => ({ ...mapApiPost(p), isSaved: true })),
+      }));
 
       setSections(newSections);
     } catch (e) {

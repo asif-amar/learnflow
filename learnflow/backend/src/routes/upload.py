@@ -1,8 +1,8 @@
-from fastapi import APIRouter, UploadFile, File
 import shutil
-import os
 import uuid
 from pathlib import Path
+
+from fastapi import APIRouter, UploadFile, File
 
 router = APIRouter(prefix="/upload", tags=["upload"])
 

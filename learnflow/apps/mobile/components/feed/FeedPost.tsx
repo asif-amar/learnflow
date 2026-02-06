@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, ScrollView, Image, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Post, PostType, ReactionType } from '@learnflow/shared';
@@ -26,7 +26,6 @@ export const FeedPost = React.memo(function FeedPost({ post, height, onReact, on
   const [expanded, setExpanded] = useState(false);
   const markExpanded = useFeedStore((s) => s.markExpanded);
 
-  // Default to store actions if custom handlers not provided
   const storeSetReaction = useFeedStore((s) => s.setPostReaction);
   const storeToggleSave = useFeedStore((s) => s.toggleSave);
   const storeSharePost = useFeedStore((s) => s.sharePost);
@@ -46,7 +45,6 @@ export const FeedPost = React.memo(function FeedPost({ post, height, onReact, on
 
   return (
     <View style={{ height }} className="bg-background justify-end">
-      {/* Background gradient placeholder */}
       {/* Background Media */}
       <View className="absolute inset-0" style={{ paddingTop: insets.top }}>
         <MediaViewer post={post} />
@@ -161,8 +159,6 @@ function ActionButton({ icon, count, color, onPress }: { icon: string; count: nu
   );
 }
 
-import { ScrollView, Image, Dimensions } from 'react-native';
-
 function MediaViewer({ post }: { post: Post }) {
   const { width } = Dimensions.get('window');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -170,19 +166,17 @@ function MediaViewer({ post }: { post: Post }) {
   if (post.type === 'IMAGE_CAROUSEL') {
     let images: string[] = [];
 
-    // Try to get images from content JSON first
     if (typeof post.content === 'string') {
       try {
         const parsed = JSON.parse(post.content);
         if (parsed.images && Array.isArray(parsed.images)) {
           images = parsed.images;
         }
-      } catch (e) {
-        // ignore
+      } catch {
+        // Content is not JSON — fall through
       }
     }
 
-    // Fallback to mediaUrls
     if (images.length === 0 && post.mediaUrls && post.mediaUrls.length > 0) {
       images = post.mediaUrls;
     }
@@ -225,7 +219,6 @@ function MediaViewer({ post }: { post: Post }) {
     }
   }
 
-  // Fallback / Placeholder for other types or missing media
   const config = TYPE_CONFIG[post.type];
   return (
     <View className="flex-1 justify-center items-center">
