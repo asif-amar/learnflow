@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .db import prisma
-from .routes import topics, posts, feed, saved, upload, admin
+from .routes import topics, posts, feed, saved, upload, admin, admin_generation
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -23,12 +23,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # Admin Console
-        "http://localhost:8081",  # Expo Web (Mobile App Dev)
-        "http://localhost:3000",  # Alternate React Port
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -40,6 +36,7 @@ app.include_router(feed.router)
 app.include_router(saved.router)
 app.include_router(upload.router)
 app.include_router(admin.router)
+app.include_router(admin_generation.router)
 
 # Static files
 os.makedirs("public", exist_ok=True)

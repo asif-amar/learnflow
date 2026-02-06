@@ -10,13 +10,14 @@ datasource db {
 }
 
 model Topic {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  slug      String   @unique
-  icon      String
-  category  String
-  posts     Post[]
-  createdAt DateTime @default(now())
+  id             String          @id @default(cuid())
+  name           String          @unique
+  slug           String          @unique
+  icon           String
+  category       String
+  posts          Post[]
+  generationJobs GenerationJob[]
+  createdAt      DateTime        @default(now())
 }
 
 model Post {
@@ -34,6 +35,34 @@ model Post {
   saves       SavedPost[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+
+  @@index([topicId])
+  @@index([type])
+}
+
+model GenerationJob {
+  id           String    @id @default(cuid())
+  topicId      String
+  topic        Topic     @relation(fields: [topicId], references: [id])
+  postType     PostType
+  status       String    @default("PENDING") // PENDING, RUNNING, COMPLETED, FAILED
+
+  // Input
+  style        String    @default("fun")
+  difficulty   String    @default("beginner")
+  slideCount   Int       @default(8)
+  instructions String?
+
+  // Output
+  postId       String? // Created post ID
+  error        String? // Error message if failed
+
+  // Timing
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status])
 }
 
 model PostView {

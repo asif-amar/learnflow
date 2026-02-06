@@ -1,9 +1,10 @@
-import { LayoutDashboard, Users, FileText, Hash } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, Hash, Sparkles } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 export default function Sidebar() {
     const links = [
         { to: "/", icon: LayoutDashboard, label: "Dashboard" },
+        { to: "/generate", icon: Sparkles, label: "AI Generate" },
         { to: "/users", icon: Users, label: "Users" },
         { to: "/posts", icon: FileText, label: "Posts" },
         { to: "/categories", icon: Hash, label: "Categories" },
