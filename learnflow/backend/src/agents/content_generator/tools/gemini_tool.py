@@ -1,7 +1,5 @@
 import os
-import json
 from dataclasses import dataclass
-from typing import Union
 
 import google.generativeai as genai
 
@@ -63,19 +61,3 @@ class GeminiTool:
             input_tokens=input_tokens,
             output_tokens=output_tokens,
         )
-
-
-def extract_json_gemini(text: str) -> Union[dict, list]:
-    """
-    Extract JSON from Gemini's response.
-    Same logic as Claude version.
-    """
-    text = text.strip()
-
-    # Remove markdown code blocks if present
-    if text.startswith("```"):
-        lines = text.split("\n")
-        # Remove first and last lines (```json and ```)
-        text = "\n".join(lines[1:-1])
-
-    return json.loads(text)

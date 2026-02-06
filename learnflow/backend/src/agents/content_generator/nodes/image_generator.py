@@ -1,3 +1,7 @@
+import asyncio
+import json
+import logging
+
 from ..state import AgentState
 from ..prompts.templates import (
     IMAGE_CAROUSEL_SYSTEM,
@@ -5,9 +9,12 @@ from ..prompts.templates import (
     IMAGE_PROMPT_OPTIMIZE,
     render_prompt,
 )
-from ..tools.claude_tool import ClaudeTool, extract_json
+from ..tools.claude_tool import ClaudeTool
+from ..tools.json_utils import extract_json
 from src.tools.replicate_tool import ReplicateTool
 from src.tools.storage_tool import StorageTool
+
+logger = logging.getLogger(__name__)
 
 
 def generate_slides(state: AgentState) -> dict:
@@ -21,7 +28,7 @@ def generate_slides(state: AgentState) -> dict:
         "difficulty": state["difficulty"],
         "slide_count": state["slide_count"],
         "instructions": state.get("instructions") or "None",
-        "content_plan": str(state["content_plan"]),
+        "content_plan": json.dumps(state["content_plan"], indent=2),
     }
 
     system = render_prompt(IMAGE_CAROUSEL_SYSTEM, variables)
@@ -35,6 +42,7 @@ def generate_slides(state: AgentState) -> dict:
     )
 
     slides = extract_json(response.content)
+    logger.info("Generated %d image slide descriptions", len(slides))
 
     return {
         "generated_slides": slides,
@@ -42,8 +50,8 @@ def generate_slides(state: AgentState) -> dict:
     }
 
 
-def generate_images(state: AgentState) -> dict:
-    """Generate actual images for each slide."""
+async def generate_images(state: AgentState) -> dict:
+    """Generate actual images for each slide (parallelized)."""
     claude = ClaudeTool()
     replicate = ReplicateTool()
     storage = StorageTool()
@@ -51,10 +59,8 @@ def generate_images(state: AgentState) -> dict:
     slides = state["generated_slides"]
     job_id = state["job_id"]
 
-    image_urls = []
-
-    for i, slide in enumerate(slides):
-        # Optimize the prompt
+    async def _process_slide(i: int, slide: dict) -> str:
+        """Optimize prompt → generate image → upload. Returns permanent URL."""
         prompt_response = claude.generate(
             system_prompt="You create optimized image generation prompts.",
             user_prompt=render_prompt(
@@ -65,31 +71,33 @@ def generate_images(state: AgentState) -> dict:
                     "style": state["style"],
                 },
             ),
-            model="claude-3-haiku-20240307",
+            model="claude-haiku-4-5-20251001",
             max_tokens=256,
         )
 
         optimized_prompt = prompt_response.content.strip()
 
-        # Generate image
         temp_url = replicate.generate_image(
             prompt=optimized_prompt,
             aspect_ratio="9:16",
         )
 
-        # Upload to permanent storage
         permanent_url = storage.upload_from_url(
             url=temp_url,
             key=f"posts/{job_id}/image_{i}.webp",
         )
 
-        image_urls.append(permanent_url)
-
-        # Update slide with image URL
         slide["image_url"] = permanent_url
+        logger.info("Slide %d image ready: %s", i, permanent_url[:80])
+        return permanent_url
+
+    # Run all slides in parallel
+    image_urls = await asyncio.gather(
+        *[_process_slide(i, slide) for i, slide in enumerate(slides)]
+    )
 
     return {
         "generated_slides": slides,
-        "media_urls": image_urls,
+        "media_urls": list(image_urls),
         "status": "saving",
     }

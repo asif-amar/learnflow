@@ -1,8 +1,11 @@
-import json
+import logging
+
 from ..state import AgentState
 from ..prompts.templates import PLANNER_SYSTEM, PLANNER_USER, render_prompt
 from ..tools.llm import get_llm
-from ..tools.claude_tool import extract_json
+from ..tools.json_utils import extract_json
+
+logger = logging.getLogger(__name__)
 
 
 def run(state: AgentState) -> dict:
@@ -11,7 +14,7 @@ def run(state: AgentState) -> dict:
     Input: topic info, style, difficulty
     Output: content_plan with title, hook, key_points, conclusion
     """
-    llm = get_llm()  # Uses LLM_PROVIDER env var (defaults to gemini)
+    llm = get_llm()
 
     variables = {
         "topic_name": state["topic_name"],
@@ -32,6 +35,7 @@ def run(state: AgentState) -> dict:
     )
 
     content_plan = extract_json(response.content)
+    logger.info("Planned: '%s' (%d key points)", content_plan.get("title"), len(content_plan.get("key_points", [])))
 
     return {
         "content_plan": content_plan,

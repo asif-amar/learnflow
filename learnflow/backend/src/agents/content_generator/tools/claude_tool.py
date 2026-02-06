@@ -1,8 +1,6 @@
 import os
-import json
 from anthropic import Anthropic
 from dataclasses import dataclass
-from typing import Union
 
 
 @dataclass
@@ -25,7 +23,7 @@ class ClaudeTool:
         self,
         system_prompt: str,
         user_prompt: str,
-        model: str = "claude-3-haiku-20240307",
+        model: str = "claude-haiku-4-5-20251001",
         max_tokens: int = 1024,
         temperature: float = 0.7,
     ) -> ClaudeResponse:
@@ -47,19 +45,3 @@ class ClaudeTool:
             input_tokens=response.usage.input_tokens,
             output_tokens=response.usage.output_tokens,
         )
-
-
-def extract_json(text: str) -> Union[dict, list]:
-    """
-    Extract JSON from Claude's response.
-    Simple version - just tries to parse. We'll make it robust later.
-    """
-    # Try direct parse first
-    text = text.strip()
-
-    # Remove markdown code blocks if present
-    if text.startswith("```"):
-        lines = text.split("\n")
-        text = "\n".join(lines[1:-1])
-
-    return json.loads(text)

@@ -1,6 +1,12 @@
+import json
+import logging
+
 from ..state import AgentState
 from ..prompts.templates import VIDEO_SCRIPT_SYSTEM, VIDEO_SCRIPT_USER, render_prompt
-from ..tools.claude_tool import ClaudeTool, extract_json
+from ..tools.claude_tool import ClaudeTool
+from ..tools.json_utils import extract_json
+
+logger = logging.getLogger(__name__)
 
 
 def run(state: AgentState) -> dict:
@@ -14,7 +20,7 @@ def run(state: AgentState) -> dict:
         "difficulty": state["difficulty"],
         "slide_count": state["slide_count"],
         "instructions": state.get("instructions") or "None",
-        "content_plan": str(state["content_plan"]),
+        "content_plan": json.dumps(state["content_plan"], indent=2),
     }
 
     system = render_prompt(VIDEO_SCRIPT_SYSTEM, variables)
@@ -28,6 +34,7 @@ def run(state: AgentState) -> dict:
     )
 
     script = extract_json(response.content)
+    logger.info("Generated video script: '%s' (%ds)", script.get("title"), script.get("duration_seconds", 0))
 
     # Format as "slides" for consistent storage
     return {

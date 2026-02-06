@@ -1,6 +1,9 @@
+import logging
 from datetime import datetime
 from src.db import prisma
 from ..state import AgentState
+
+logger = logging.getLogger(__name__)
 
 
 async def run(state: AgentState) -> dict:
@@ -43,12 +46,15 @@ async def run(state: AgentState) -> dict:
             },
         )
 
+        logger.info("Persisted post %s for job %s", post.id, state["job_id"])
+
         return {
             "post_id": post.id,
             "status": "completed",
         }
 
     except Exception as e:
+        logger.exception("Failed to persist job %s: %s", state["job_id"], e)
         # Mark job as failed
         await prisma.generationjob.update(
             where={"id": state["job_id"]},

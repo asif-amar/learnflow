@@ -73,7 +73,7 @@ class LLMTool:
         # Default models per provider
         if model is None:
             if self.provider == LLMProvider.CLAUDE:
-                model = "claude-3-haiku-20240307"
+                model = "claude-haiku-4-5-20251001"
             else:
                 model = "gemini-2.0-flash"
 

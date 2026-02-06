@@ -1,8 +1,12 @@
 import json
+import logging
+
 from ..state import AgentState
 from ..prompts.templates import TEXT_SLIDES_SYSTEM, TEXT_SLIDES_USER, render_prompt
 from ..tools.llm import get_llm
-from ..tools.claude_tool import extract_json
+from ..tools.json_utils import extract_json
+
+logger = logging.getLogger(__name__)
 
 
 def run(state: AgentState) -> dict:
@@ -11,7 +15,7 @@ def run(state: AgentState) -> dict:
     Input: content_plan
     Output: generated_slides array
     """
-    llm = get_llm()  # Uses LLM_PROVIDER env var (defaults to gemini)
+    llm = get_llm()
 
     variables = {
         "topic_name": state["topic_name"],
@@ -33,6 +37,7 @@ def run(state: AgentState) -> dict:
     )
 
     slides = extract_json(response.content)
+    logger.info("Generated %d text slides", len(slides))
 
     return {
         "generated_slides": slides,
