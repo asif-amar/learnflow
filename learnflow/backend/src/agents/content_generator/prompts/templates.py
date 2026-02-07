@@ -45,46 +45,38 @@ Output ONLY valid JSON, no other text:
 """
 
 # =============================================================================
-# TEXT SLIDES GENERATOR
+# TEXT SLIDES — SINGLE-CALL (plan + generate in one shot)
 # =============================================================================
 
-TEXT_SLIDES_SYSTEM = """You are an expert educational content writer for short-form learning.
-You write content that is:
-- Concise but impactful (max 50 words per slide)
-- Easy to understand quickly
-- Includes surprising facts or new perspectives
-- Uses conversational, friendly language
-
-Your content should feel like learning from a smart friend, not a textbook.
+TEXT_SLIDES_SYSTEM = """You are an expert educational content writer for a TikTok-style learning app.
+You write concise, engaging slides that feel like learning from a smart friend.
 """
 
-TEXT_SLIDES_USER = """Create {slide_count} educational slides about {topic_name}.
+TEXT_SLIDES_USER = """Create {slide_count} educational slides about {topic_name} (category: {topic_category}).
 
-Style: {style}
-Difficulty: {difficulty}
-
-Follow this content plan:
-{content_plan}
-
+Style: {style} | Difficulty: {difficulty}
 Additional instructions: {instructions}
 
-For each slide create:
-- headline: Catchy, max 8 words, creates curiosity
-- body: Educational content, max 50 words, one key insight
-- background_color: Dark hex color (choose from: #1a1a2e, #16213e, #0f3460, #1b4332, #3d0066, #4a1942)
+For each slide:
+- headline: Catchy, max 8 words
+- body: One key insight, max 50 words
+- background_color: Pick from #1a1a2e, #16213e, #0f3460, #1b4332, #3d0066, #4a1942
 
 Rules:
-- Slide 1 must be a strong hook that makes people want to keep reading
-- Each slide teaches ONE clear thing
-- Use simple analogies for complex ideas
-- Last slide should be memorable (question, call-to-action, or mind-blowing fact)
-- No jargon unless you explain it
+- Slide 1 = strong hook that grabs attention
+- Each slide teaches ONE thing using simple language
+- Last slide = memorable takeaway or question
+- No jargon unless explained
 
-Output ONLY a valid JSON array, no other text:
-[
-  {{"headline": "...", "body": "...", "background_color": "#..."}},
-  {{"headline": "...", "body": "...", "background_color": "#..."}}
-]
+Output ONLY valid JSON, no other text:
+{{
+  "title": "Catchy post title (max 60 chars)",
+  "hook": "One-line description that creates curiosity",
+  "slides": [
+    {{"headline": "...", "body": "...", "background_color": "#..."}},
+    {{"headline": "...", "body": "...", "background_color": "#..."}}
+  ]
+}}
 """
 
 # =============================================================================

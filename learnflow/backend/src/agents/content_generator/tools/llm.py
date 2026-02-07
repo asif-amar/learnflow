@@ -2,10 +2,13 @@
 Unified LLM interface - switch between Claude and Gemini.
 """
 
+import logging
 import os
 from dataclasses import dataclass
 from typing import Union, Literal
 from enum import Enum
+
+logger = logging.getLogger(__name__)
 
 
 class LLMProvider(str, Enum):
@@ -83,6 +86,13 @@ class LLMTool:
             model=model,
             max_tokens=max_tokens,
             temperature=temperature,
+        )
+
+        logger.info(
+            "LLM [%s/%s] tokens — in: %d, out: %d, total: %d",
+            self.provider.value, model,
+            response.input_tokens, response.output_tokens,
+            response.input_tokens + response.output_tokens,
         )
 
         return LLMResponse(

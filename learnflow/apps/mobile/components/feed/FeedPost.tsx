@@ -6,6 +6,7 @@ import type { Post, PostType, ReactionType } from '@learnflow/shared';
 import { useFeedStore } from '@/store/feed';
 import { formatCount } from '@/lib/format';
 import { ReactionButton } from './ReactionButton';
+import { TextSlidesPost } from './TextSlidesPost';
 
 interface FeedPostProps {
   post: Post;
@@ -162,6 +163,18 @@ function ActionButton({ icon, count, color, onPress }: { icon: string; count: nu
 function MediaViewer({ post }: { post: Post }) {
   const { width } = Dimensions.get('window');
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  if (post.type === 'TEXT_SLIDES') {
+    try {
+      const parsed = typeof post.content === 'string' ? JSON.parse(post.content) : post.content;
+      const slides = parsed?.slides || parsed;
+      if (Array.isArray(slides) && slides.length > 0) {
+        return <TextSlidesPost slides={slides} isVisible={true} />;
+      }
+    } catch {
+      // Fall through to icon badge
+    }
+  }
 
   if (post.type === 'IMAGE_CAROUSEL') {
     let images: string[] = [];

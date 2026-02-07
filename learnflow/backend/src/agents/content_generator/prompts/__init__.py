@@ -4,6 +4,11 @@ from .templates import (
     PLANNER_USER,
     TEXT_SLIDES_SYSTEM,
     TEXT_SLIDES_USER,
+    IMAGE_CAROUSEL_SYSTEM,
+    IMAGE_CAROUSEL_USER,
+    IMAGE_PROMPT_OPTIMIZE,
+    VIDEO_SCRIPT_SYSTEM,
+    VIDEO_SCRIPT_USER,
     render_prompt,
 )
 
@@ -12,5 +17,10 @@ __all__ = [
     "PLANNER_USER",
     "TEXT_SLIDES_SYSTEM",
     "TEXT_SLIDES_USER",
+    "IMAGE_CAROUSEL_SYSTEM",
+    "IMAGE_CAROUSEL_USER",
+    "IMAGE_PROMPT_OPTIMIZE",
+    "VIDEO_SCRIPT_SYSTEM",
+    "VIDEO_SCRIPT_USER",
     "render_prompt",
 ]

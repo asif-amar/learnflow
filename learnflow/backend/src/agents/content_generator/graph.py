@@ -3,13 +3,18 @@ from .state import AgentState, PostType
 from .nodes import planner, text_generator, image_generator, video_generator, persist
 
 
+def route_entry(state: AgentState) -> str:
+    """TEXT_SLIDES goes direct (single LLM call). Others need planner first."""
+    if state["post_type"] == PostType.TEXT_SLIDES:
+        return "text_generator"
+    return "planner"
+
+
 def route_after_planner(state: AgentState) -> str:
-    """Route based on post type."""
+    """Route planner output to the appropriate generator."""
     if state["post_type"] == PostType.IMAGE_CAROUSEL:
         return "image_slides"
-    elif state["post_type"] == PostType.VIDEO:
-        return "video_generator"
-    return "text_generator"
+    return "video_generator"
 
 
 def create_graph() -> StateGraph:
@@ -17,14 +22,14 @@ def create_graph() -> StateGraph:
     Create the content generation graph.
 
     Flow:
-      Planner → (route by type)
-        TEXT_SLIDES:     text_generator → persist → END
-        IMAGE_CAROUSEL:  image_slides → image_generator → persist → END
-        VIDEO:           video_generator → persist → END
+      TEXT_SLIDES:     text_generator → persist → END
+      IMAGE_CAROUSEL:  planner → image_slides → image_generator → persist → END
+      VIDEO:           planner → video_generator → persist → END
     """
     graph = StateGraph(AgentState)
 
     # Add nodes
+    graph.add_node("router", lambda state: {})  # no-op entry for routing
     graph.add_node("planner", planner.run)
     graph.add_node("text_generator", text_generator.run)
     graph.add_node("image_slides", image_generator.generate_slides)
@@ -32,20 +37,28 @@ def create_graph() -> StateGraph:
     graph.add_node("video_generator", video_generator.run)
     graph.add_node("persist", persist.run)
 
-    # Define flow
-    graph.set_entry_point("planner")
+    # Entry: route by post type
+    graph.set_entry_point("router")
+    graph.add_conditional_edges(
+        "router",
+        route_entry,
+        {
+            "text_generator": "text_generator",
+            "planner": "planner",
+        },
+    )
 
-    # After planner: route based on post type
+    # After planner: IMAGE_CAROUSEL or VIDEO
     graph.add_conditional_edges(
         "planner",
         route_after_planner,
         {
-            "text_generator": "text_generator",
             "image_slides": "image_slides",
             "video_generator": "video_generator",
         },
     )
 
+    # All paths converge to persist
     graph.add_edge("text_generator", "persist")
     graph.add_edge("image_slides", "image_generator")
     graph.add_edge("image_generator", "persist")

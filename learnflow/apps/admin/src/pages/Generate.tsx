@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../lib/api';
-import { Sparkles, RefreshCw, CheckCircle, XCircle, Clock, Loader2 } from 'lucide-react';
+import { Sparkles, RefreshCw, CheckCircle, Loader2 } from 'lucide-react';
 
 interface Topic {
     id: string;
@@ -79,26 +79,17 @@ export default function Generate() {
     };
 
     const getStatusIcon = (status: string) => {
-        switch (status) {
-            case 'COMPLETED':
-                return <CheckCircle size={18} color="#4ade80" />;
-            case 'FAILED':
-                return <XCircle size={18} color="#f87171" />;
-            case 'RUNNING':
-                return <Loader2 size={18} color="#60a5fa" className="spin" />;
-            default:
-                return <Clock size={18} color="#fbbf24" />;
+        if (status === 'COMPLETED') {
+            return <CheckCircle size={18} color="#4ade80" />;
         }
+        return null;
     };
 
     const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'COMPLETED': return '#4ade80';
-            case 'FAILED': return '#f87171';
-            case 'RUNNING': return '#60a5fa';
-            default: return '#fbbf24';
-        }
+        if (status === 'COMPLETED') return '#4ade80';
+        return '#888';
     };
+
 
     return (
         <div>
@@ -228,14 +219,14 @@ export default function Generate() {
                         </tr>
                     </thead>
                     <tbody>
-                        {jobs.length === 0 ? (
+                        {jobs.filter(j => j.status === 'COMPLETED').length === 0 ? (
                             <tr>
                                 <td colSpan={5} style={{ textAlign: 'center', color: '#888', padding: '24px' }}>
                                     No generation jobs yet. Create your first one above! ☝️
                                 </td>
                             </tr>
                         ) : (
-                            jobs.map(job => (
+                            jobs.filter(job => job.status === 'COMPLETED').map(job => (
                                 <tr key={job.id}>
                                     <td>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -262,11 +253,6 @@ export default function Generate() {
                                             >
                                                 View Post →
                                             </a>
-                                        )}
-                                        {job.status === 'FAILED' && (
-                                            <span style={{ color: '#f87171', fontSize: '0.85rem' }}>
-                                                {job.error?.slice(0, 50)}...
-                                            </span>
                                         )}
                                     </td>
                                 </tr>

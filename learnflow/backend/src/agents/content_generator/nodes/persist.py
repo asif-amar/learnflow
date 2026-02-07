@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime
+from prisma import Json
 from src.db import prisma
 from ..state import AgentState
 
@@ -20,17 +21,17 @@ async def run(state: AgentState) -> dict:
         post = await prisma.post.create(
             data={
                 "type": state["post_type"].value,
-                "topicId": state["topic_id"],
+                "topic": {"connect": {"id": state["topic_id"]}},
                 "title": content_plan.get("title", state["topic_name"]),
                 "description": content_plan.get("hook", ""),
-                "content": {
+                "content": Json({
                     "slides": slides,
                     "metadata": {
                         "style": state["style"],
                         "difficulty": state["difficulty"],
                         "generated_at": datetime.utcnow().isoformat(),
                     },
-                },
+                }),
                 "mediaUrls": state.get("media_urls", []),
                 "isPublished": True,
             }

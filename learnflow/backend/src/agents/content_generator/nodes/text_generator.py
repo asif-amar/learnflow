@@ -1,4 +1,3 @@
-import json
 import logging
 
 from ..state import AgentState
@@ -11,9 +10,9 @@ logger = logging.getLogger(__name__)
 
 def run(state: AgentState) -> dict:
     """
-    Generates the actual slide content.
-    Input: content_plan
-    Output: generated_slides array
+    Single-call text slides generation.
+    Plans and writes slides in one LLM call.
+    Returns content_plan + generated_slides for persist node.
     """
     llm = get_llm()
 
@@ -24,7 +23,6 @@ def run(state: AgentState) -> dict:
         "difficulty": state["difficulty"],
         "slide_count": state["slide_count"],
         "instructions": state.get("instructions") or "None",
-        "content_plan": json.dumps(state["content_plan"], indent=2),
     }
 
     system = render_prompt(TEXT_SLIDES_SYSTEM, variables)
@@ -33,13 +31,22 @@ def run(state: AgentState) -> dict:
     response = llm.generate(
         system_prompt=system,
         user_prompt=user,
-        max_tokens=2048,
+        max_tokens=1024,
     )
 
-    slides = extract_json(response.content)
-    logger.info("Generated %d text slides", len(slides))
+    result = extract_json(response.content)
+
+    # Split into content_plan (for persist) and slides
+    content_plan = {
+        "title": result.get("title", state["topic_name"]),
+        "hook": result.get("hook", ""),
+    }
+    slides = result.get("slides", [])
+
+    logger.info("Generated '%s' — %d slides", content_plan["title"], len(slides))
 
     return {
+        "content_plan": content_plan,
         "generated_slides": slides,
         "status": "saving",
     }

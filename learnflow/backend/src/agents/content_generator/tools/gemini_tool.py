@@ -1,7 +1,7 @@
 import os
 from dataclasses import dataclass
-
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 
 @dataclass
@@ -12,13 +12,13 @@ class GeminiResponse:
 
 
 class GeminiTool:
-    """Simple wrapper for Gemini API."""
+    """Wrapper for Gemini API using the new google-genai SDK."""
 
     def __init__(self):
         api_key = os.environ.get("GEMINI_API_KEY")
         if not api_key:
             raise ValueError("GEMINI_API_KEY environment variable not set")
-        genai.configure(api_key=api_key)
+        self.client = genai.Client(api_key=api_key)
 
     def generate(
         self,
@@ -28,33 +28,21 @@ class GeminiTool:
         max_tokens: int = 1024,
         temperature: float = 0.7,
     ) -> GeminiResponse:
-        """
-        Generate text with Gemini.
-
-        Uses sync client for simplicity.
-        """
-        # Create the model with system instruction
-        generation_config = genai.types.GenerationConfig(
-            max_output_tokens=max_tokens,
-            temperature=temperature,
+        response = self.client.models.generate_content(
+            model=model,
+            contents=user_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt,
+                max_output_tokens=max_tokens,
+                temperature=temperature,
+            ),
         )
 
-        model_instance = genai.GenerativeModel(
-            model_name=model,
-            system_instruction=system_prompt,
-            generation_config=generation_config,
-        )
-
-        response = model_instance.generate_content(user_prompt)
-
-        # Extract token counts
         input_tokens = 0
         output_tokens = 0
-        if hasattr(response, "usage_metadata"):
-            input_tokens = getattr(response.usage_metadata, "prompt_token_count", 0)
-            output_tokens = getattr(
-                response.usage_metadata, "candidates_token_count", 0
-            )
+        if response.usage_metadata:
+            input_tokens = response.usage_metadata.prompt_token_count or 0
+            output_tokens = response.usage_metadata.candidates_token_count or 0
 
         return GeminiResponse(
             content=response.text,

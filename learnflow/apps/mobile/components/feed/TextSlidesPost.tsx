@@ -31,10 +31,22 @@ const GRADIENT_MAP: Record<string, [string, string]> = {
   purple: ['#1A0533', '#2D1B69'],
   teal: ['#0B3D3B', '#145A5A'],
   green: ['#0B2B1A', '#1A4D2E'],
+  // Backend-generated hex colors
+  '#1a1a2e': ['#1a1a2e', '#2a2a4e'],
+  '#16213e': ['#16213e', '#1e3050'],
+  '#0f3460': ['#0f3460', '#1a4a80'],
+  '#1b4332': ['#1b4332', '#2d6b4f'],
+  '#3d0066': ['#3d0066', '#5a0099'],
+  '#4a1942': ['#4a1942', '#6b2d62'],
 };
 
 function resolveGradient(bg: string): [string, string] {
-  return GRADIENT_MAP[bg] ?? GRADIENT_MAP.purple;
+  // Handle both named keys and hex colors (including background_color from API)
+  const key = bg?.toLowerCase() || 'purple';
+  if (GRADIENT_MAP[key]) return GRADIENT_MAP[key];
+  // If it's an unknown hex color, use it directly as a gradient
+  if (key.startsWith('#')) return [key, key + '99'];
+  return GRADIENT_MAP.purple;
 }
 
 export const TextSlidesPost = React.memo(function TextSlidesPost({
@@ -142,7 +154,7 @@ const SlideCard = React.memo(function SlideCard({
     opacity: iconOpacity.value,
   }));
 
-  const [colorStart, colorEnd] = resolveGradient(slide.backgroundColor);
+  const [colorStart, colorEnd] = resolveGradient(slide.backgroundColor || (slide as any).background_color);
 
   return (
     <LinearGradient
