@@ -46,7 +46,8 @@ function getPostItems(post: any): { type: 'slide' | 'image' | 'video'; items: an
             const images = content?.images || post.mediaUrls || [];
             return { type: 'image', items: images };
         } else {
-            return { type: 'video', items: [content?.url || post.mediaUrls?.[0]] };
+            const videoUrl = post.mediaUrls?.[0] || content?.url;
+            return { type: 'video', items: videoUrl ? [videoUrl] : [] };
         }
     } catch {
         return { type: 'video', items: [] };
@@ -140,26 +141,28 @@ function MiniPhone({
                 </div>
             );
         } else {
+            const videoSrc = slide && !slide.startsWith('data:') ? `${API_URL}${slide}` : slide;
             return (
-                <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    height: '100%',
-                    background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%)',
-                    position: 'relative'
-                }}>
-                    <div style={{
-                        width: isLarge ? '64px' : '36px',
-                        height: isLarge ? '64px' : '36px',
-                        borderRadius: '50%',
-                        background: 'rgba(255, 255, 255, 0.2)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                    }}>
-                        <Play size={isLarge ? 32 : 18} color="white" fill="white" />
-                    </div>
+                <div style={{ height: '100%', background: '#0a0a0a', position: 'relative' }}>
+                    {videoSrc ? (
+                        <video
+                            src={videoSrc}
+                            controls
+                            loop
+                            playsInline
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                    ) : (
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            height: '100%',
+                            background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%)',
+                        }}>
+                            <Play size={isLarge ? 32 : 18} color="white" fill="white" />
+                        </div>
+                    )}
                 </div>
             );
         }

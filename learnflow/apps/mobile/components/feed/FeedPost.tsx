@@ -7,6 +7,7 @@ import { useFeedStore } from '@/store/feed';
 import { formatCount } from '@/lib/format';
 import { ReactionButton } from './ReactionButton';
 import { TextSlidesPost } from './TextSlidesPost';
+import { VideoPost } from './VideoPost';
 
 interface FeedPostProps {
   post: Post;
@@ -173,6 +174,19 @@ function MediaViewer({ post }: { post: Post }) {
       }
     } catch {
       // Fall through to icon badge
+    }
+  }
+
+  if (post.type === 'VIDEO') {
+    const videoUrl = post.mediaUrls?.[0] || post.mediaUrl;
+    if (videoUrl) {
+      return (
+        <VideoPost
+          videoUrl={videoUrl}
+          thumbnailUrl=""
+          isVisible={true}
+        />
+      );
     }
   }
 

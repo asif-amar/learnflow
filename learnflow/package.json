@@ -11,6 +11,13 @@
     "mobile:ios": "npm run ios --workspace=apps/mobile",
     "mobile:android": "npm run android --workspace=apps/mobile",
     "shared:build": "npm run build --workspace=packages/shared",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
+  },
+  "dependencies": {
+    "expo": "~54.0.33",
+    "react": "19.1.0",
+    "react-native": "0.81.5"
   }
 }

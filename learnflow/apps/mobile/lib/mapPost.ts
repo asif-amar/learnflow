@@ -1,4 +1,19 @@
+import { Platform } from 'react-native';
 import type { Post } from '@learnflow/shared';
+
+const LOCALHOST = Platform.select({
+  android: '10.0.2.2',
+  ios: 'localhost',
+  default: 'localhost',
+});
+const API_URL = `http://${LOCALHOST}:8000`;
+
+/** Prepend backend URL to relative paths (e.g. /public/posts/...) */
+function resolveUrl(url: string): string {
+  if (!url) return url;
+  if (url.startsWith('data:') || url.startsWith('http')) return url;
+  return `${API_URL}${url}`;
+}
 
 /**
  * Maps a raw API post (Prisma schema) to the frontend Post interface.
@@ -10,6 +25,9 @@ export function mapApiPost(raw: any): Post {
     ? Object.values(reactionCounts).reduce((a, b) => a + b, 0)
     : 0;
 
+  const rawUrls: string[] = raw.mediaUrls || [];
+  const resolvedUrls = rawUrls.map(resolveUrl);
+
   return {
     id: raw.id,
     type: raw.type,
@@ -17,8 +35,8 @@ export function mapApiPost(raw: any): Post {
     title: raw.title,
     description: raw.description || '',
     content: typeof raw.content === 'object' ? JSON.stringify(raw.content) : (raw.content as string),
-    mediaUrl: raw.mediaUrls?.[0] || '',
-    mediaUrls: raw.mediaUrls || [],
+    mediaUrl: resolvedUrls[0] || '',
+    mediaUrls: resolvedUrls,
     likes: totalReactions,
     saves: raw.isSaved ? 1 : 0,
     shares: 0,

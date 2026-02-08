@@ -14,7 +14,7 @@ def route_after_planner(state: AgentState) -> str:
     """Route planner output to the appropriate generator."""
     if state["post_type"] == PostType.IMAGE_CAROUSEL:
         return "image_slides"
-    return "video_generator"
+    return "video_script"
 
 
 def create_graph() -> StateGraph:
@@ -24,7 +24,7 @@ def create_graph() -> StateGraph:
     Flow:
       TEXT_SLIDES:     text_generator → persist → END
       IMAGE_CAROUSEL:  planner → image_slides → image_generator → persist → END
-      VIDEO:           planner → video_generator → persist → END
+      VIDEO:           planner → video_script → video_generate → persist → END
     """
     graph = StateGraph(AgentState)
 
@@ -34,7 +34,8 @@ def create_graph() -> StateGraph:
     graph.add_node("text_generator", text_generator.run)
     graph.add_node("image_slides", image_generator.generate_slides)
     graph.add_node("image_generator", image_generator.generate_images)
-    graph.add_node("video_generator", video_generator.run)
+    graph.add_node("video_script", video_generator.generate_script)
+    graph.add_node("video_generate", video_generator.generate_video)
     graph.add_node("persist", persist.run)
 
     # Entry: route by post type
@@ -54,7 +55,7 @@ def create_graph() -> StateGraph:
         route_after_planner,
         {
             "image_slides": "image_slides",
-            "video_generator": "video_generator",
+            "video_script": "video_script",
         },
     )
 
@@ -62,7 +63,8 @@ def create_graph() -> StateGraph:
     graph.add_edge("text_generator", "persist")
     graph.add_edge("image_slides", "image_generator")
     graph.add_edge("image_generator", "persist")
-    graph.add_edge("video_generator", "persist")
+    graph.add_edge("video_script", "video_generate")
+    graph.add_edge("video_generate", "persist")
     graph.add_edge("persist", END)
 
     return graph.compile()
