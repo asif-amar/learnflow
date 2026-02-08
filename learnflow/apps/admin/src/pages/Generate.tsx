@@ -34,6 +34,7 @@ export default function Generate() {
 
     useEffect(() => {
         fetchTopics();
+        fetchJobs();
     }, []);
 
     const fetchTopics = async () => {

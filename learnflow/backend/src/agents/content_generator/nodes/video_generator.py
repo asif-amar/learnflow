@@ -3,7 +3,7 @@ import logging
 
 from ..state import AgentState
 from ..prompts.templates import VIDEO_SCRIPT_SYSTEM, VIDEO_SCRIPT_USER, render_prompt
-from ..tools.claude_tool import ClaudeTool
+from ..tools.llm import get_llm
 from ..tools.json_utils import extract_json
 
 logger = logging.getLogger(__name__)
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 def run(state: AgentState) -> dict:
     """Generate video script."""
-    claude = ClaudeTool()
+    llm = get_llm()
 
     variables = {
         "topic_name": state["topic_name"],
@@ -26,10 +26,9 @@ def run(state: AgentState) -> dict:
     system = render_prompt(VIDEO_SCRIPT_SYSTEM, variables)
     user = render_prompt(VIDEO_SCRIPT_USER, variables)
 
-    response = claude.generate(
+    response = llm.generate(
         system_prompt=system,
         user_prompt=user,
-        model="claude-sonnet-4-20250514",
         max_tokens=1024,
     )
 

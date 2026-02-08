@@ -78,7 +78,7 @@ class LLMTool:
             if self.provider == LLMProvider.CLAUDE:
                 model = "claude-haiku-4-5-20251001"
             else:
-                model = "gemini-2.0-flash"
+                model = "gemini-2.0-flash-lite"
 
         response = self.client.generate(
             system_prompt=system_prompt,
