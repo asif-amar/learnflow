@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../lib/api';
-import { Sparkles, RefreshCw, CheckCircle, Loader2 } from 'lucide-react';
+import { Sparkles, RefreshCw, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 
 interface Topic {
     id: string;
@@ -23,22 +23,17 @@ export default function Generate() {
     const [jobs, setJobs] = useState<Job[]>([]);
     const [generating, setGenerating] = useState(false);
 
-    // Form state
     const [formData, setFormData] = useState({
         topic_id: '',
         post_type: 'TEXT_SLIDES',
         style: 'fun',
         difficulty: 'beginner',
-        slide_count: 8,
+        slide_count: 3,
         instructions: ''
     });
 
     useEffect(() => {
         fetchTopics();
-        fetchJobs();
-        // Poll for job updates every 3 seconds
-        const interval = setInterval(fetchJobs, 3000);
-        return () => clearInterval(interval);
     }, []);
 
     const fetchTopics = async () => {
@@ -67,9 +62,12 @@ export default function Generate() {
         e.preventDefault();
         setGenerating(true);
         try {
-            await api.post('/admin/generate/', formData);
-            fetchJobs();
+            const res = await api.post('/admin/generate/', formData);
             setFormData(prev => ({ ...prev, instructions: '' }));
+            await fetchJobs();
+            if (res.data.error) {
+                alert(`Generation failed: ${res.data.error}`);
+            }
         } catch (err: any) {
             alert(err.response?.data?.detail || 'Generation failed');
             console.error(err);
@@ -79,17 +77,16 @@ export default function Generate() {
     };
 
     const getStatusIcon = (status: string) => {
-        if (status === 'COMPLETED') {
-            return <CheckCircle size={18} color="#4ade80" />;
-        }
+        if (status === 'COMPLETED') return <CheckCircle size={18} color="#4ade80" />;
+        if (status === 'FAILED') return <XCircle size={18} color="#f87171" />;
         return null;
     };
 
     const getStatusColor = (status: string) => {
         if (status === 'COMPLETED') return '#4ade80';
+        if (status === 'FAILED') return '#f87171';
         return '#888';
     };
-
 
     return (
         <div>
@@ -165,10 +162,10 @@ export default function Generate() {
                             <input
                                 type="number"
                                 className="input"
-                                min={3}
-                                max={15}
+                                min={1}
+                                max={5}
                                 value={formData.slide_count}
-                                onChange={e => setFormData({ ...formData, slide_count: parseInt(e.target.value) || 8 })}
+                                onChange={e => setFormData({ ...formData, slide_count: Math.min(5, Math.max(1, parseInt(e.target.value) || 3)) })}
                             />
                         </div>
                     </div>
@@ -180,10 +177,14 @@ export default function Generate() {
                         <textarea
                             className="input"
                             rows={2}
+                            maxLength={100}
                             value={formData.instructions}
                             onChange={e => setFormData({ ...formData, instructions: e.target.value })}
-                            placeholder="E.g., Focus on practical examples, use analogies, include a quiz question..."
+                            placeholder="E.g., Focus on sleep cycles, short sentences, calm colors..."
                         />
+                        <div style={{ textAlign: 'right', fontSize: '0.75rem', color: '#666', marginTop: '4px' }}>
+                            {formData.instructions.length}/100
+                        </div>
                     </div>
 
                     <button
@@ -219,14 +220,14 @@ export default function Generate() {
                         </tr>
                     </thead>
                     <tbody>
-                        {jobs.filter(j => j.status === 'COMPLETED').length === 0 ? (
+                        {jobs.length === 0 ? (
                             <tr>
                                 <td colSpan={5} style={{ textAlign: 'center', color: '#888', padding: '24px' }}>
                                     No generation jobs yet. Create your first one above! ☝️
                                 </td>
                             </tr>
                         ) : (
-                            jobs.filter(job => job.status === 'COMPLETED').map(job => (
+                            jobs.map(job => (
                                 <tr key={job.id}>
                                     <td>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -247,12 +248,12 @@ export default function Generate() {
                                     </td>
                                     <td>
                                         {job.status === 'COMPLETED' && job.post_id && (
-                                            <a
-                                                href={`/posts`}
-                                                style={{ color: '#60a5fa', textDecoration: 'none' }}
-                                            >
+                                            <a href="/posts" style={{ color: '#60a5fa', textDecoration: 'none' }}>
                                                 View Post →
                                             </a>
+                                        )}
+                                        {job.status === 'FAILED' && job.error && (
+                                            <span style={{ color: '#f87171', fontSize: '0.85rem' }}>{job.error}</span>
                                         )}
                                     </td>
                                 </tr>

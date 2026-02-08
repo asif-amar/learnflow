@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, BackgroundTasks
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
@@ -13,7 +13,7 @@ class GenerateRequest(BaseModel):
     post_type: str = "TEXT_SLIDES"  # TEXT_SLIDES, IMAGE_CAROUSEL, VIDEO
     style: str = "fun"  # fun, professional, storytelling
     difficulty: str = "beginner"  # beginner, intermediate, advanced
-    slide_count: int = 8
+    slide_count: int = 3
     instructions: Optional[str] = None
 
 
@@ -21,18 +21,13 @@ class GenerateResponse(BaseModel):
     job_id: str
     status: str
     message: str
+    post_id: Optional[str] = None
+    error: Optional[str] = None
 
 
 @router.post("/", response_model=GenerateResponse)
-async def create_generation(
-    request: GenerateRequest, background_tasks: BackgroundTasks
-):
-    """
-    Create a content generation job.
-
-    For MVP: runs in background task (not durable, but simple).
-    We'll switch to proper queue in Phase 3.
-    """
+async def create_generation(request: GenerateRequest):
+    """Create and run a content generation job synchronously."""
     # Verify topic exists
     topic = await prisma.topic.find_unique(where={"id": request.topic_id})
     if not topic:
@@ -51,15 +46,22 @@ async def create_generation(
         }
     )
 
-    # Run in background
+    # Run synchronously — wait for result
     from ..agents.content_generator.runner import run_generation
 
-    background_tasks.add_task(run_generation, job.id)
+    result = await run_generation(job.id)
+
+    # Reload job to get final status
+    job = await prisma.generationjob.find_unique(
+        where={"id": job.id}, include={"topic": True}
+    )
 
     return GenerateResponse(
         job_id=job.id,
-        status="PENDING",
-        message=f"Generation started for topic: {topic.name}",
+        status=job.status,
+        message=f"Generation {'completed' if result.get('success') else 'failed'} for topic: {topic.name}",
+        post_id=result.get("post_id"),
+        error=result.get("error"),
     )
 
 
@@ -107,6 +109,8 @@ async def list_jobs(limit: int = 20, status: Optional[str] = None):
                 "topic": j.topic.name,
                 "post_type": j.postType,
                 "status": j.status,
+                "post_id": j.postId,
+                "error": j.error,
                 "created_at": j.createdAt,
             }
             for j in jobs

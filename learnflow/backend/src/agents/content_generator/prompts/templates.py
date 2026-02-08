@@ -60,7 +60,7 @@ Additional instructions: {instructions}
 For each slide:
 - headline: Catchy, max 8 words
 - body: One key insight, max 50 words
-- background_color: Pick from #1a1a2e, #16213e, #0f3460, #1b4332, #3d0066, #4a1942
+- background_color: A dark hex color that fits the mood and topic
 
 Rules:
 - Slide 1 = strong hook that grabs attention
