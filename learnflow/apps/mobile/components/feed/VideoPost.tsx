@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Pressable,
@@ -8,14 +8,14 @@ import {
   AppState,
   type AppStateStatus,
 } from 'react-native';
-import { Video, ResizeMode, type AVPlaybackStatus } from 'expo-av';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { Ionicons } from '@expo/vector-icons';
 
 interface VideoPostProps {
   videoUrl: string;
   thumbnailUrl: string;
   isVisible: boolean;
-  onPlaybackStatus?: (status: AVPlaybackStatus) => void;
+  onPlaybackStatus?: (status: { isPlaying: boolean; progress: number }) => void;
 }
 
 export const VideoPost = React.memo(function VideoPost({
@@ -24,7 +24,6 @@ export const VideoPost = React.memo(function VideoPost({
   isVisible,
   onPlaybackStatus,
 }: VideoPostProps) {
-  const videoRef = useRef<Video>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -32,80 +31,66 @@ export const VideoPost = React.memo(function VideoPost({
   const wasPlayingBeforeBackground = useRef(false);
   const iconOpacity = useRef(new Animated.Value(0)).current;
 
+  const player = useVideoPlayer(videoUrl, (p) => {
+    p.loop = true;
+    p.muted = true;
+  });
+
+  // --- Track player status ---
+  useEffect(() => {
+    const statusSub = player.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay') {
+        setIsLoaded(true);
+      } else if (status === 'loading') {
+        setIsLoaded(false);
+      }
+    });
+
+    const playingSub = player.addListener('playingChange', ({ isPlaying: playing }) => {
+      setIsPlaying(playing);
+      onPlaybackStatus?.({ isPlaying: playing, progress });
+    });
+
+    return () => {
+      statusSub.remove();
+      playingSub.remove();
+    };
+  }, [player, onPlaybackStatus, progress]);
+
   // --- Auto-play / pause based on visibility ---
   useEffect(() => {
-    if (!videoRef.current) return;
-
     if (isVisible) {
-      videoRef.current.playAsync();
+      player.play();
     } else {
-      videoRef.current.pauseAsync();
+      player.pause();
     }
-  }, [isVisible]);
-
-  // --- Unload video when far from viewport ---
-  useEffect(() => {
-    if (!isVisible && isLoaded) {
-      videoRef.current?.unloadAsync();
-      setIsLoaded(false);
-      setIsPlaying(false);
-      setProgress(0);
-    }
-
-    if (isVisible && !isLoaded) {
-      videoRef.current?.loadAsync(
-        { uri: videoUrl },
-        { shouldPlay: true, isMuted: true, isLooping: true },
-      );
-    }
-  }, [isVisible, isLoaded, videoUrl]);
+  }, [isVisible, player]);
 
   // --- Pause on app background, resume on foreground ---
   useEffect(() => {
     const handleAppState = (next: AppStateStatus) => {
-      if (!videoRef.current || !isVisible) return;
+      if (!isVisible) return;
 
       if (next === 'background' || next === 'inactive') {
         wasPlayingBeforeBackground.current = isPlaying;
-        videoRef.current.pauseAsync();
+        player.pause();
       } else if (next === 'active' && wasPlayingBeforeBackground.current) {
-        videoRef.current.playAsync();
+        player.play();
       }
     };
 
     const sub = AppState.addEventListener('change', handleAppState);
     return () => sub.remove();
-  }, [isVisible, isPlaying]);
-
-  // --- Playback status handler ---
-  const handlePlaybackStatus = useCallback(
-    (status: AVPlaybackStatus) => {
-      if (!status.isLoaded) {
-        if (!isLoaded) return;
-        setIsLoaded(false);
-        return;
-      }
-
-      if (!isLoaded) setIsLoaded(true);
-      setIsPlaying(status.isPlaying);
-
-      if (status.durationMillis) {
-        setProgress(status.positionMillis / status.durationMillis);
-      }
-
-      onPlaybackStatus?.(status);
-    },
-    [isLoaded, onPlaybackStatus],
-  );
+  }, [isVisible, isPlaying, player]);
 
   // --- Tap to toggle play/pause ---
   const handleTap = useCallback(() => {
-    if (!videoRef.current || !isLoaded) return;
+    if (!isLoaded) return;
 
     if (isPlaying) {
-      videoRef.current.pauseAsync();
+      player.pause();
     } else {
-      videoRef.current.playAsync();
+      player.play();
     }
 
     // Flash the play/pause icon
@@ -116,15 +101,14 @@ export const VideoPost = React.memo(function VideoPost({
       delay: 200,
       useNativeDriver: true,
     }).start();
-  }, [isLoaded, isPlaying, iconOpacity]);
+  }, [isLoaded, isPlaying, iconOpacity, player]);
 
   // --- Mute toggle ---
   const toggleMute = useCallback(() => {
-    if (!videoRef.current) return;
     const next = !isMuted;
     setIsMuted(next);
-    videoRef.current.setIsMutedAsync(next);
-  }, [isMuted]);
+    player.muted = next;
+  }, [isMuted, player]);
 
   return (
     <View className="absolute inset-0 bg-background">
@@ -139,15 +123,11 @@ export const VideoPost = React.memo(function VideoPost({
       )}
 
       {/* Video */}
-      <Video
-        ref={videoRef}
+      <VideoView
+        player={player}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-        resizeMode={ResizeMode.COVER}
-        isLooping
-        isMuted={isMuted}
-        onPlaybackStatusUpdate={handlePlaybackStatus}
-        posterSource={{ uri: thumbnailUrl }}
-        usePoster={!isLoaded}
+        contentFit="cover"
+        nativeControls={false}
       />
 
       {/* Tap area for play/pause */}

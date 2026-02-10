@@ -6,7 +6,8 @@ const LOCALHOST = Platform.select({
   ios: 'localhost',
   default: 'localhost',
 });
-const API_URL = `http://${LOCALHOST}:8000`;
+// Tunnel URL for physical device testing (localtunnel)
+const API_URL = `https://proud-waves-enjoy.loca.lt`;
 
 /** Prepend backend URL to relative paths (e.g. /public/posts/...) */
 function resolveUrl(url: string): string {
