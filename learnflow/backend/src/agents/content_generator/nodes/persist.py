@@ -60,7 +60,7 @@ async def run(state: AgentState) -> dict:
                 "type": state["post_type"].value,
                 "topic": {"connect": {"id": state["topic_id"]}},
                 "title": content_plan.get("title", state["topic_name"]),
-                "description": content_plan.get("hook", ""),
+                "description": caption or content_plan.get("hook", ""),
                 "content": Json({
                     "slides": slides,
                     "metadata": metadata,

@@ -111,19 +111,35 @@ export const FeedPost = React.memo(function FeedPost({ post, height, onReact, on
         </Text>
 
         {/* Content */}
-        <Pressable onPress={handleExpand}>
-          <Text
-            className="text-text-secondary text-base leading-6"
-            numberOfLines={expanded ? undefined : 3}
-          >
-            {post.description || post.content}
-          </Text>
-          {!expanded && post.content.length > 120 && (
-            <Text className="text-text-muted text-sm mt-1">
-              Tap to read more
-            </Text>
-          )}
-        </Pressable>
+
+        {(() => {
+          // Determine what text to show. Avoid showing raw JSON or URLs as description.
+          const isContentObject = typeof post.content === 'object' && post.content !== null;
+          const isContentJsonString = typeof post.content === 'string' && (post.content.trim().startsWith('{') || post.content.trim().startsWith('['));
+
+          // Use description if available. If not, only revert to content if it's plain text.
+          const description = post.description || (!isContentObject && !isContentJsonString ? post.content : '');
+
+          if (!description) return null;
+
+          const isLongInfo = description.length > 100;
+
+          return (
+            <Pressable onPress={handleExpand}>
+              <Text
+                className="text-text-secondary text-base leading-6"
+                numberOfLines={expanded ? undefined : 2}
+              >
+                {description}
+              </Text>
+              {isLongInfo && !expanded && (
+                <Text className="text-text-muted text-sm mt-1 font-semibold">
+                  See more
+                </Text>
+              )}
+            </Pressable>
+          );
+        })()}
 
         {/* Source */}
         {post.sourceLabel && (

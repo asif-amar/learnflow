@@ -85,8 +85,9 @@ async def generate_video(state: AgentState) -> dict:
     script = state["generated_slides"][0]
     job_id = state["job_id"]
 
-    # Use requested duration if available, fallback to script's duration, then default 8s
-    duration = state.get("video_duration") or script.get("duration_seconds") or 8
+    # Veo API only supports 5-8 second clips — clamp to that range
+    # The script describes the full conceptual duration, but actual generation is always a short clip
+    duration = min(max(state.get("video_duration") or 8, 5), 8)
 
     video_url = veo.generate_video(
         prompt=script["video_prompt"],

@@ -118,7 +118,7 @@ Output ONLY valid JSON:
     {{"headline": "...", "body": "...", "background_color": "#..."}}
   ],
   "hashtags": ["#CamelCaseTag1", "#CamelCaseTag2", "#CamelCaseTag3"],
-  "caption": "2-3 sentence description that naturally includes '{topic_name}'. Written for search discovery."
+  "caption": "2-3 sentence description that naturally includes '{topic_name}'. Written for search discovery and matching the requested {tone} tone."
 }}"""
 
 # =============================================================================
@@ -171,10 +171,13 @@ For each slide:
 - image_description: What the image should show (50-80 words). Describe scene, objects, mood. Keep everything centered in frame for safe zone.
 - alt_text: Accessibility description for screen readers (1 sentence)
 
-Output ONLY a valid JSON array:
-[
-  {{"headline": "...", "body": "...", "image_description": "...", "alt_text": "..."}}
-]"""
+Output ONLY valid JSON:
+{{
+  "slides": [
+    {{"headline": "...", "body": "...", "image_description": "...", "alt_text": "..."}}
+  ],
+  "caption": "Short, engaging description matching the requested {tone} tone. Briefly explain the content to encourage swipes."
+}}"""
 
 IMAGE_PROMPT_OPTIMIZE = """Convert this educational image description into an optimized AI image generation prompt.
 
@@ -265,7 +268,7 @@ Output ONLY valid JSON:
     "duration": 3
   }},
   "hashtags": ["#CamelCaseTag1", "#CamelCaseTag2", "#CamelCaseTag3"],
-  "caption": "Search-optimized description (2-3 sentences) front-loading '{topic_name}'"
+  "caption": "Search-optimized description (2-3 sentences) front-loading '{topic_name}' and matching the requested {tone} tone."
 }}"""
 
 # =============================================================================

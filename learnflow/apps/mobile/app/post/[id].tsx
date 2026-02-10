@@ -8,6 +8,7 @@ import { mapApiPost } from '@/lib/mapPost';
 import { FeedPost } from '@/components/feed/FeedPost';
 import type { Post, ReactionType } from '@learnflow/shared';
 
+// Force refresh
 export default function PostDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();

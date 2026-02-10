@@ -50,7 +50,15 @@ def generate_slides(state: AgentState) -> dict:
         max_tokens=2048,
     )
 
-    slides = extract_json(response.content)
+    result = extract_json(response.content)
+
+    # Handle both old (list) and new (dict) formats for backward compatibility
+    if isinstance(result, list):
+        slides = result
+        caption = ""
+    else:
+        slides = result.get("slides", [])
+        caption = result.get("caption", "")
 
     # Enforce requested slide count (only when explicitly set)
     requested = state["slide_count"]
@@ -58,10 +66,16 @@ def generate_slides(state: AgentState) -> dict:
         logger.warning("LLM returned %d image slides, truncating to %d", len(slides), requested)
         slides = slides[:requested]
 
-    logger.info("Generated %d image slide descriptions", len(slides))
+    logger.info("Generated %d image slide descriptions. Caption: %.50s...", len(slides), caption)
+
+    # Update content plan with the generated caption if present
+    content_plan = state["content_plan"]
+    if caption:
+        content_plan["caption"] = caption
 
     return {
         "generated_slides": slides,
+        "content_plan": content_plan,
         "status": "generating_images",
     }
 

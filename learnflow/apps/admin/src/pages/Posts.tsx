@@ -80,6 +80,7 @@ function MiniPhone({
     const height = isLarge ? 560 : 320;
     const config = TYPE_CONFIG[post.type] || TYPE_CONFIG.VIDEO;
     const IconComponent = config.icon;
+    const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
     const renderSlideContent = () => {
         if (post.type === 'TEXT_SLIDES') {
@@ -269,6 +270,38 @@ function MiniPhone({
                         }}>
                             {post.title}
                         </h4>
+
+                        {/* Description Overlay */}
+                        <div style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '13px', lineHeight: 1.4 }}>
+                            {(() => {
+                                // Extract description
+                                const isJson = post.content && (typeof post.content === 'string') && (post.content.trim().startsWith('{') || post.content.trim().startsWith('['));
+                                const description = post.description || (!isJson ? post.content : '');
+
+                                if (!description) return null;
+
+                                return (
+                                    <>
+                                        <span style={{
+                                            display: '-webkit-box',
+                                            WebkitLineClamp: isDescriptionExpanded ? 'unset' : 2,
+                                            WebkitBoxOrient: 'vertical',
+                                            overflow: 'hidden'
+                                        }}>
+                                            {description}
+                                        </span>
+                                        {description.length > 80 && !isDescriptionExpanded && (
+                                            <div
+                                                onClick={(e) => { e.stopPropagation(); setIsDescriptionExpanded(true); }}
+                                                style={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9em', marginTop: '2px', fontWeight: 600, cursor: 'pointer' }}
+                                            >
+                                                See more
+                                            </div>
+                                        )}
+                                    </>
+                                );
+                            })()}
+                        </div>
                     </div>
                 )}
 
@@ -530,9 +563,6 @@ function PhonePreview({ post }: { post: any }) {
             }}>
                 <div>
                     <h4 style={{ color: 'white', margin: 0, marginBottom: '4px' }}>{post.title}</h4>
-                    <p style={{ color: 'rgba(255, 255, 255, 0.6)', margin: 0, fontSize: '13px' }}>
-                        {post.description}
-                    </p>
                 </div>
                 <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
                     <span style={{

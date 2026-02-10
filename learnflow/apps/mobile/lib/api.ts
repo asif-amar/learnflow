@@ -10,7 +10,8 @@ const LOCALHOST = Platform.select({
 });
 
 // Tunnel URL for physical device testing (localtunnel)
-const API_URL = `https://proud-waves-enjoy.loca.lt`;
+// const API_URL = `https://proud-waves-enjoy.loca.lt`;
+const API_URL = `http://${LOCALHOST}:8000`;
 
 export const apiClient = new LearnFlowClient(API_URL);
 
