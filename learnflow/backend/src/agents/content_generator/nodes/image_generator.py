@@ -8,6 +8,12 @@ from ..prompts.templates import (
     IMAGE_CAROUSEL_USER,
     IMAGE_PROMPT_OPTIMIZE,
     render_prompt,
+    build_slide_instruction,
+    build_tone_instruction,
+    build_hook_instruction,
+    build_audience_instruction,
+    build_keyword_instruction,
+    build_series_instruction,
 )
 from ..tools.llm import get_llm
 from ..tools.json_utils import extract_json
@@ -25,7 +31,12 @@ def generate_slides(state: AgentState) -> dict:
         "topic_category": state["topic_category"],
         "style": state["style"],
         "difficulty": state["difficulty"],
-        "slide_count": state["slide_count"],
+        "slide_instruction": build_slide_instruction(state["slide_count"]),
+        "tone_instruction": build_tone_instruction(state.get("tone")),
+        "hook_instruction": build_hook_instruction(state.get("hook_type")),
+        "audience_instruction": build_audience_instruction(state.get("target_audience")),
+        "keyword_instruction": build_keyword_instruction(state.get("keywords")),
+        "series_instruction": build_series_instruction(state.get("series_name"), state.get("series_part")),
         "instructions": state.get("instructions") or "None",
         "content_plan": json.dumps(state["content_plan"], indent=2),
     }
@@ -40,6 +51,13 @@ def generate_slides(state: AgentState) -> dict:
     )
 
     slides = extract_json(response.content)
+
+    # Enforce requested slide count (only when explicitly set)
+    requested = state["slide_count"]
+    if requested > 0 and len(slides) > requested:
+        logger.warning("LLM returned %d image slides, truncating to %d", len(slides), requested)
+        slides = slides[:requested]
+
     logger.info("Generated %d image slide descriptions", len(slides))
 
     return {

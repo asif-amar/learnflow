@@ -9,7 +9,17 @@ from .templates import (
     IMAGE_PROMPT_OPTIMIZE,
     VIDEO_SCRIPT_SYSTEM,
     VIDEO_SCRIPT_USER,
+    VIDEO_PROMPT_SYSTEM,
+    VIDEO_PROMPT_USER,
     render_prompt,
+    build_slide_instruction,
+    build_tone_instruction,
+    build_hook_instruction,
+    build_audience_instruction,
+    build_keyword_instruction,
+    build_series_instruction,
+    build_duration_instruction,
+    build_loop_instruction,
 )
 
 __all__ = [
@@ -22,5 +32,15 @@ __all__ = [
     "IMAGE_PROMPT_OPTIMIZE",
     "VIDEO_SCRIPT_SYSTEM",
     "VIDEO_SCRIPT_USER",
+    "VIDEO_PROMPT_SYSTEM",
+    "VIDEO_PROMPT_USER",
     "render_prompt",
+    "build_slide_instruction",
+    "build_tone_instruction",
+    "build_hook_instruction",
+    "build_audience_instruction",
+    "build_keyword_instruction",
+    "build_series_instruction",
+    "build_duration_instruction",
+    "build_loop_instruction",
 ]

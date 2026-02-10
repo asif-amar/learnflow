@@ -47,15 +47,34 @@ model GenerationJob {
   postType     PostType
   status       String    @default("PENDING") // PENDING, RUNNING, COMPLETED, FAILED
 
-  // Input
+  // Content controls
   style        String    @default("fun")
   difficulty   String    @default("beginner")
-  slideCount   Int       @default(8)
+  tone         String?   // "casual", "academic", "conversational", "dramatic", etc.
+  hookType     String?   // "problem_pain", "benefit_promise", "contradiction", "visual_reveal", "pattern_interrupt"
+  targetAudience String? // "gen_z", "millennials", "professionals", "students", etc.
+
+  // Structure controls
+  slideCount   Int       @default(0) // 0 = LLM decides
+  videoDuration Int?     // seconds, for VIDEO type
+  loopType     String?   // "story", "visual", "audio" for VIDEO type
+
+  // SEO
+  keywords     String[]  // Target keywords for search optimization
+
+  // Series
+  seriesName   String?   // Group posts into a named series
+  seriesPart   Int?      // Part number within the series
+
+  // Publishing
+  autoPublish  Boolean   @default(true) // false = save as draft
+
+  // Custom
   instructions String?
 
   // Output
-  postId       String? // Created post ID
-  error        String? // Error message if failed
+  postId       String?   // Created post ID
+  error        String?   // Error message if failed
 
   // Timing
   startedAt    DateTime?
@@ -63,6 +82,7 @@ model GenerationJob {
   createdAt    DateTime  @default(now())
 
   @@index([status])
+  @@index([seriesName])
 }
 
 model PostView {

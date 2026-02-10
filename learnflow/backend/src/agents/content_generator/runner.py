@@ -31,11 +31,12 @@ async def run_generation(job_id: str) -> dict:
         )
 
         logger.info(
-            "[job:%s] Generating %s for topic '%s' (%s, %s)",
+            "[job:%s] Generating %s for topic '%s' (style=%s, difficulty=%s, tone=%s, hook=%s, audience=%s)",
             job_id, job.postType, job.topic.name, job.style, job.difficulty,
+            job.tone, job.hookType, job.targetAudience,
         )
 
-        # Build initial state
+        # Build initial state — map all job fields to agent state
         initial_state: AgentState = {
             "job_id": job_id,
             "topic_id": job.topicId,
@@ -46,6 +47,17 @@ async def run_generation(job_id: str) -> dict:
             "difficulty": job.difficulty,
             "slide_count": job.slideCount,
             "instructions": job.instructions or "",
+            # New fine-tuning params (None = let agent decide)
+            "tone": job.tone,
+            "hook_type": job.hookType,
+            "target_audience": job.targetAudience,
+            "video_duration": job.videoDuration,
+            "loop_type": job.loopType,
+            "keywords": job.keywords if job.keywords else None,
+            "series_name": job.seriesName,
+            "series_part": job.seriesPart,
+            "auto_publish": job.autoPublish,
+            # Pipeline state
             "content_plan": None,
             "generated_slides": None,
             "media_urls": [],
@@ -85,6 +97,11 @@ async def run_generation(job_id: str) -> dict:
             "success": False,
             "error": str(e),
         }
+
+
+async def run_generation_background(job_id: str) -> None:
+    """Fire-and-forget wrapper for background task execution."""
+    await run_generation(job_id)
 
 
 def run_generation_sync(job_id: str) -> dict:
