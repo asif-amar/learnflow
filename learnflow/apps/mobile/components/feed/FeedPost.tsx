@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Post, PostType, ReactionType } from '@learnflow/shared';
 import { useFeedStore } from '@/store/feed';
 import { formatCount } from '@/lib/format';
+import { BASE_URL } from '@/lib/api';
 import { ReactionButton } from './ReactionButton';
 import { TextSlidesPost } from './TextSlidesPost';
 import { VideoPost } from './VideoPost';
@@ -181,6 +182,12 @@ function MediaViewer({ post }: { post: Post }) {
   const { width } = Dimensions.get('window');
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const resolveUrl = (url?: string) => {
+    if (!url) return '';
+    if (url.startsWith('http') || url.startsWith('data:')) return url;
+    return `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+  };
+
   if (post.type === 'TEXT_SLIDES') {
     try {
       const parsed = typeof post.content === 'string' ? JSON.parse(post.content) : post.content;
@@ -198,7 +205,7 @@ function MediaViewer({ post }: { post: Post }) {
     if (videoUrl) {
       return (
         <VideoPost
-          videoUrl={videoUrl}
+          videoUrl={resolveUrl(videoUrl)}
           thumbnailUrl=""
           isVisible={true}
         />
@@ -240,7 +247,7 @@ function MediaViewer({ post }: { post: Post }) {
             {images.map((url, i) => (
               <View key={i} style={{ width, height: '100%' }}>
                 <Image
-                  source={{ uri: url }}
+                  source={{ uri: resolveUrl(url) }}
                   className="w-full h-full"
                   resizeMode="cover"
                 />

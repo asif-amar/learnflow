@@ -13,6 +13,7 @@ const LOCALHOST = Platform.select({
 // const API_URL = `https://proud-waves-enjoy.loca.lt`;
 const API_URL = `http://${LOCALHOST}:8000`;
 
+export const BASE_URL = API_URL;
 export const apiClient = new LearnFlowClient(API_URL);
 
 const DEVICE_ID_KEY = 'learnflow_device_id';
